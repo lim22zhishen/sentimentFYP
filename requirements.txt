@@ -5,7 +5,7 @@
 # cards too). CPU-only users can drop the extra index and install plain torch.
 --extra-index-url https://download.pytorch.org/whl/cu128
 
-streamlit>=1.40
+streamlit>=1.51              # st.plotly_chart(width="stretch")
 pandas>=2.2,<3
 plotly>=5.24
 python-dotenv>=1.0
@@ -18,6 +18,7 @@ faster-whisper>=1.1          # GPU transcription/translation (CTranslate2, no to
 # to torchcodec (fails to load on Windows). Sentiment is text-only, but the pin
 # keeps the install torchcodec-free where it matters.
 transformers>=4.44,<5
+sentencepiece>=0.2           # XLM-RoBERTa tokenizer, when the model ships no tokenizer.json
 soundfile>=0.12              # read WAV into memory (for diarization waveform)
 imageio-ffmpeg>=0.5          # bundled ffmpeg for converting uploads to WAV
 
