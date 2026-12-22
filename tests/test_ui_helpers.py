@@ -1,8 +1,10 @@
-"""Unit tests for src.ui_helpers pure helpers (transcript building, speaker summary)."""
+"""Unit tests for src.ui_helpers pure helpers (exports, speaker summary)."""
+
+import io
 
 import pandas as pd
 
-from src.ui_helpers import build_transcript, speaker_summary
+from src.ui_helpers import build_csv, build_transcript, speaker_summary
 
 
 def test_speaker_summary_averages_polarity_and_sorts():
@@ -45,3 +47,11 @@ def test_build_transcript_omits_translation_when_absent():
     data = {"mode": "audio", "df": df, "language": "en", "translation": None}
     text = build_transcript(data)
     assert "English translation" not in text
+
+
+def test_build_csv_opens_correctly_in_excel_and_pandas():
+    df = pd.DataFrame([{"Speaker": "小明", "Message": "très bien, merci"}])
+    data = build_csv(df)
+    # Excel only recognises UTF-8 when the file starts with a byte-order mark.
+    assert data.startswith(b"\xef\xbb\xbf")
+    pd.testing.assert_frame_equal(pd.read_csv(io.BytesIO(data)), df)

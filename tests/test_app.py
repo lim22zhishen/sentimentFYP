@@ -42,6 +42,23 @@ def test_text_mode_rows_are_numbered_turns(monkeypatch):
     assert list(df["Polarity"]) == ["+0.80", "-0.60", "-0.60"]
 
 
+def test_text_mode_shows_model_errors_instead_of_crashing(monkeypatch):
+    def failing_loader():
+        raise OSError("can't download the model")
+
+    monkeypatch.setattr(sentiment, "load_sentiment_pipeline", failing_loader)
+
+    at = AppTest.from_file(APP_PATH, default_timeout=60)
+    at.run()
+    at.text_area[0].input("Alice: great")
+    at.button[0].click()
+    at.run()
+
+    assert not at.exception
+    assert [e.value for e in at.error] == ["Text analysis failed: can't download the model"]
+    assert not at.dataframe
+
+
 # --- audio flow: Whisper and pyannote stubbed, everything else real ----------
 
 class _Word:

@@ -25,14 +25,19 @@ def run_text_analysis(conversation: str) -> dict | None:
     """Analyze a pasted conversation. Returns a render-ready results dict.
 
     Pasted text carries no timing, so rows are ordered by turn number rather
-    than given invented timestamps.
+    than given invented timestamps. Failures (e.g. the model can't be
+    downloaded) surface as an error and return ``None``.
     """
     turns = split_conversation(conversation)
     if not turns:
         st.warning("No text to analyze.")
         return None
 
-    sentiments = analyze_sentiment([t.message for t in turns])
+    try:
+        sentiments = analyze_sentiment([t.message for t in turns])
+    except Exception as e:
+        st.error(f"Text analysis failed: {e}")
+        return None
 
     rows = []
     for i, (turn, sentiment) in enumerate(zip(turns, sentiments), start=1):

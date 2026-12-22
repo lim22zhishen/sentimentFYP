@@ -116,6 +116,23 @@ def test_analyze_sentiment_requests_every_label(monkeypatch):
     assert "top_k" in captured and captured["top_k"] is None
 
 
+def test_analyze_sentiment_limits_length_explicitly(monkeypatch):
+    # truncation=True alone does nothing when the tokenizer has no saved limit,
+    # and a line over 512 tokens then crashes the model.
+    captured = {}
+
+    def fake_loader():
+        def clf(items, **kw):
+            captured.update(kw)
+            return [_scores(1.0, 0.0, 0.0) for _ in items]
+        return clf
+
+    monkeypatch.setattr(sentiment, "load_sentiment_pipeline", fake_loader)
+    analyze_sentiment(["word " * 3000])
+    assert captured["truncation"] is True
+    assert captured["max_length"] == 512
+
+
 def test_analyze_sentiment_empty_does_not_load_model(monkeypatch):
     def boom():
         raise AssertionError("loader should not be called for empty input")

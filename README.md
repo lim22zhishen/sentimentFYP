@@ -11,6 +11,8 @@ sentiment changes over time. It uses your **GPU** automatically when one is avai
 - **Text mode** – paste a conversation, one turn per line, optionally prefixed
   with the speaker (`Alice: hello`); each line is labelled
   POSITIVE / NEUTRAL / NEGATIVE with a confidence score and plotted turn by turn.
+  The model reads at most 512 tokens (roughly 350 English words) per line, so
+  break very long paragraphs into several lines.
 - **Audio mode** – upload `wav / mp3 / ogg / m4a / flac`:
   - Transcription with Whisper (`large-v3` on GPU, `small` on CPU — configurable),
     with voice-activity detection so silence and music aren't transcribed

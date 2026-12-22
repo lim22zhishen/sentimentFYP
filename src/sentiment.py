@@ -27,6 +27,11 @@ _TURN_RE = re.compile(r"^(?P<speaker>[^:]+?)\s*:(?![\d/])\s*(?P<message>.+)$")
 MAX_SPEAKER_WORDS = 4
 MAX_SPEAKER_CHARS = 40
 
+# Longest input the model accepts, in tokens (very roughly 350 English words).
+# Passed explicitly because not every tokenizer has the limit saved, and without
+# it ``truncation=True`` does nothing and a longer line crashes the model.
+MAX_TOKENS = 512
+
 
 def _normalize_label(label) -> str:
     return _LABEL_MAP.get(str(label).strip().lower(), str(label).strip().upper())
@@ -47,7 +52,8 @@ def _to_result(label_scores: list[dict]) -> SentimentResult:
 def analyze_sentiment(texts: list[str]) -> list[SentimentResult]:
     """Classify each string in ``texts``.
 
-    Returns a list of :class:`SentimentResult`, one per input.
+    Returns a list of :class:`SentimentResult`, one per input. A text longer than
+    ``MAX_TOKENS`` is scored on its beginning only.
     """
     items = [t if isinstance(t, str) else "" for t in texts]
     if not items:
@@ -56,7 +62,9 @@ def analyze_sentiment(texts: list[str]) -> list[SentimentResult]:
     classifier = load_sentiment_pipeline()
     # top_k=None returns every label's probability (not just the top one), which
     # polarity needs. The result is one list of label scores per input.
-    results = classifier(items, truncation=True, batch_size=16, top_k=None)
+    results = classifier(
+        items, truncation=True, max_length=MAX_TOKENS, batch_size=16, top_k=None
+    )
 
     # Guard against a single input coming back un-nested.
     if len(items) == 1 and results and isinstance(results[0], dict):

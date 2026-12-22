@@ -118,6 +118,15 @@ def build_transcript(data: dict) -> str:
     return "\n".join(lines)
 
 
+def build_csv(df: pd.DataFrame) -> bytes:
+    """CSV bytes in UTF-8 with a byte-order mark.
+
+    Without the mark, Excel on Windows assumes a legacy encoding and garbles
+    accented and non-Latin text.
+    """
+    return df.to_csv(index=False).encode("utf-8-sig")
+
+
 def render_export_buttons(data: dict) -> None:
     """Render CSV / JSON (and transcript, for audio) download buttons."""
     df = data["df"]
@@ -128,7 +137,7 @@ def render_export_buttons(data: dict) -> None:
 
     cols[0].download_button(
         "Download CSV",
-        data=df.to_csv(index=False).encode("utf-8"),
+        data=build_csv(df),
         file_name="sentiment_results.csv",
         mime="text/csv",
     )
