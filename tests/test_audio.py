@@ -303,6 +303,17 @@ def test_diarize_audio_raises_on_empty_result(tmp_path):
         diarize_audio(lambda payload: _Output(_Annotation([])), str(p))
 
 
+# --- faster-whisper's own audio reader (real, no model needed) --------------
+
+def test_faster_whisper_can_read_the_wav_we_give_it(tmp_path):
+    # The other tests stub Whisper, so they can't see an installed ``av`` that
+    # faster-whisper doesn't work with. This one reads a file for real.
+    decode_audio = pytest.importorskip("faster_whisper.audio").decode_audio
+    p = tmp_path / "speech.wav"
+    _write_wav(p, seconds=0.5)
+    assert len(decode_audio(str(p), sampling_rate=16000)) == 8000
+
+
 # --- transcribe_audio (Whisper model stubbed) -------------------------------
 
 class _FakeWord:

@@ -198,8 +198,9 @@ from the kind of conversations the app is meant for.
 
 - **GPU not detected / runs on CPU.** Check with
   `python -c "import torch; print(torch.cuda.is_available())"`. If `False` on an
-  NVIDIA card, you likely installed a CPU-only torch — reinstall using the
-  `--extra-index-url .../cu128` in `requirements.txt`. **RTX 50-series (Blackwell)
+  NVIDIA card, you likely installed a CPU-only torch — run
+  `pip install -r requirements.txt` again, which replaces a too-new torch with the
+  CUDA 12.8 build (2.11 is the last version that has one). **RTX 50-series (Blackwell)
   requires the cu128 builds**; older CUDA wheels won't drive it.
 - **`torchcodec` DLL / "Could not load libtorchcodec_core*.dll" on Windows.**
   This is a **benign warning** — transcription uses faster-whisper and diarization

@@ -22,9 +22,10 @@ jobs:
 
       # The runner has no GPU. Installing the CPU-only torch first means
       # requirements.txt finds torch already satisfied and doesn't pull the
-      # multi-GB CUDA build.
+      # multi-GB CUDA build. Keep the torch limit the same as in requirements.txt,
+      # or pip replaces this build with the CUDA one.
       - name: Install CPU-only PyTorch
-        run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+        run: pip install "torch>=2.7,<2.12" torchaudio --index-url https://download.pytorch.org/whl/cpu
 
       - name: Install dependencies
         run: pip install -r requirements.txt -r requirements-dev.txt
